@@ -1,7 +1,12 @@
+"use client";
+
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PROJECT_CATEGORIES } from "@/lib/hub/content.mjs";
+
+const INITIAL_VISIBLE = 8;
 
 function WorkCard({ project, featured }) {
   const className = `lp-work${featured ? " lp-work--feature" : ""}`;
@@ -54,6 +59,22 @@ function WorkCard({ project, featured }) {
 }
 
 export default function Projects() {
+  const [activeId, setActiveId] = useState(PROJECT_CATEGORIES[0].id);
+  const [expanded, setExpanded] = useState(false);
+
+  const category =
+    PROJECT_CATEGORIES.find((item) => item.id === activeId) ??
+    PROJECT_CATEGORIES[0];
+  const hasMore = category.items.length > INITIAL_VISIBLE;
+  const visibleItems = expanded
+    ? category.items
+    : category.items.slice(0, INITIAL_VISIBLE);
+
+  function selectCategory(id) {
+    setActiveId(id);
+    setExpanded(false);
+  }
+
   return (
     <section id="portfolio" className="lp-section lp-section--soft">
       <div className="lp-shell">
@@ -68,28 +89,65 @@ export default function Projects() {
           </p>
         </div>
 
-        <div className="lp-workgroups">
-          {PROJECT_CATEGORIES.map((category) => (
-            <div key={category.id} className="lp-workgroup">
-              <div className="lp-workgroup__head">
-                <p className="lp-eyebrow">
-                  {category.index} / {category.title}
-                </p>
-                <h3 className="lp-workgroup__title">{category.title}</h3>
-                <p className="lp-workgroup__desc">{category.description}</p>
-              </div>
-
-              <div className="lp-works">
-                {category.items.map((project, index) => (
-                  <WorkCard
-                    key={`${category.id}-${project.name}`}
-                    project={project}
-                    featured={category.id === "projects" && index === 0}
-                  />
-                ))}
-              </div>
-            </div>
+        <div
+          role="tablist"
+          aria-label="Portfolio categories"
+          className="lp-tabs"
+        >
+          {PROJECT_CATEGORIES.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              id={`tab-${item.id}`}
+              aria-selected={item.id === category.id}
+              aria-controls={`panel-${item.id}`}
+              className="lp-tab"
+              onClick={() => selectCategory(item.id)}
+            >
+              {item.title}
+              <span className="lp-tab__count">{item.items.length}</span>
+            </button>
           ))}
+        </div>
+
+        <div
+          role="tabpanel"
+          id={`panel-${category.id}`}
+          aria-labelledby={`tab-${category.id}`}
+          className="lp-workgroup"
+        >
+          <div className="lp-workgroup__head">
+            <p className="lp-eyebrow">
+              {category.index} / {category.title}
+            </p>
+            <h3 className="lp-workgroup__title">{category.title}</h3>
+            <p className="lp-workgroup__desc">{category.description}</p>
+          </div>
+
+          <div className="lp-works">
+            {visibleItems.map((project, index) => (
+              <WorkCard
+                key={`${category.id}-${project.name}`}
+                project={project}
+                featured={category.id === "projects" && index === 0}
+              />
+            ))}
+          </div>
+
+          {hasMore ? (
+            <div className="lp-works__more">
+              <button
+                type="button"
+                className="lp-btn lp-btn--ghost"
+                onClick={() => setExpanded((value) => !value)}
+              >
+                {expanded
+                  ? "Tampilkan lebih sedikit"
+                  : `Lihat semua (${category.items.length})`}
+              </button>
+            </div>
+          ) : null}
         </div>
       </div>
     </section>
