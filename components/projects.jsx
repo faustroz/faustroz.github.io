@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { PROJECT_CATEGORIES } from "@/lib/hub/content.mjs";
 
 const INITIAL_VISIBLE = 8;
@@ -55,6 +55,80 @@ function WorkCard({ project, featured }) {
     </Link>
   ) : (
     <article className={className}>{content}</article>
+  );
+}
+
+function MapSlideshow({ map }) {
+  const [index, setIndex] = useState(0);
+  const total = map.slides.length;
+  const slide = map.slides[index];
+
+  function go(next) {
+    setIndex((next + total) % total);
+  }
+
+  return (
+    <article
+      className="lp-work lp-slideshow"
+      role="group"
+      aria-roledescription="carousel"
+      aria-label={`${map.name} slideshow`}
+    >
+      <div className="lp-work__media">
+        <Image
+          key={slide.image}
+          src={slide.image}
+          alt={`${map.name} - ${slide.name}`}
+          fill
+          sizes="(min-width: 900px) 33vw, 100vw"
+          className="object-cover"
+        />
+
+        <button
+          type="button"
+          className="lp-slideshow__nav lp-slideshow__nav--prev"
+          aria-label="Previous image"
+          onClick={() => go(index - 1)}
+        >
+          <ChevronLeft size={18} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="lp-slideshow__nav lp-slideshow__nav--next"
+          aria-label="Next image"
+          onClick={() => go(index + 1)}
+        >
+          <ChevronRight size={18} aria-hidden="true" />
+        </button>
+
+        <div className="lp-slideshow__dots">
+          {map.slides.map((item, i) => (
+            <button
+              key={item.image}
+              type="button"
+              className="lp-slideshow__dot"
+              aria-label={`Show ${item.name}`}
+              aria-current={i === index ? "true" : undefined}
+              onClick={() => setIndex(i)}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="lp-work__body">
+        <div className="lp-work__row">
+          <div>
+            <p className="lp-work__tag">{map.tag}</p>
+            <h4 className="lp-work__name">{map.name}</h4>
+          </div>
+          <span className="lp-slideshow__count">
+            {index + 1} / {total}
+          </span>
+        </div>
+
+        <p className="lp-work__desc">{slide.description}</p>
+      </div>
+    </article>
   );
 }
 
@@ -126,13 +200,20 @@ export default function Projects() {
           </div>
 
           <div className="lp-works">
-            {visibleItems.map((project, index) => (
-              <WorkCard
-                key={`${category.id}-${project.name}`}
-                project={project}
-                featured={category.id === "projects" && index === 0}
-              />
-            ))}
+            {visibleItems.map((project, index) =>
+              project.slides ? (
+                <MapSlideshow
+                  key={`${category.id}-${project.id}`}
+                  map={project}
+                />
+              ) : (
+                <WorkCard
+                  key={`${category.id}-${project.name}`}
+                  project={project}
+                  featured={category.id === "projects" && index === 0}
+                />
+              ),
+            )}
           </div>
 
           {hasMore ? (

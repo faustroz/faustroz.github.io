@@ -479,6 +479,67 @@ html:has(.lp-page) {
   margin-top: clamp(1.75rem, 4vw, 2.5rem);
 }
 
+.lp-slideshow__nav {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  transform: translateY(-50%);
+  border-radius: 999px;
+  border: 1px solid var(--lp-line-strong);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--lp-ink);
+  cursor: pointer;
+}
+
+.lp-slideshow__nav:hover {
+  border-color: var(--lp-ink);
+}
+
+.lp-slideshow__nav--prev {
+  left: 12px;
+}
+
+.lp-slideshow__nav--next {
+  right: 12px;
+}
+
+.lp-slideshow__dots {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  transform: translateX(-50%);
+}
+
+.lp-slideshow__dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  transition: width 0.18s ease, background-color 0.18s ease;
+}
+
+.lp-slideshow__dot[aria-current="true"] {
+  width: 20px;
+  background: #fff;
+}
+
+.lp-slideshow__count {
+  font-size: 0.75rem;
+  color: var(--lp-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .lp-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -553,6 +614,18 @@ a.lp-work:hover {
 
 .lp-work__media img {
   transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.lp-work__media img.object-contain {
+  object-fit: contain;
+}
+
+.lp-work__media img.object-cover {
+  object-fit: cover;
+}
+
+.lp-work__media img.object-top {
+  object-position: top;
 }
 
 a.lp-work:hover .lp-work__media img {
