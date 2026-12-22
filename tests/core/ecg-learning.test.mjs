@@ -87,6 +87,8 @@ test("systematic steps: every case has one valid answer per step and the right m
   assert.equal(answer("stemi-ant", "q"), "pathologic");
   assert.equal(answer("bbb-l", "shape"), "abnormal");
   assert.equal(answer("tachycardia", "qt"), "normal");
+  assert.equal(answer("nstemi", "st"), "depression");
+  assert.equal(answer("hypokalemia", "u"), "prominent");
   assert.equal(answer("avb1", "pr"), "long");
   assert.equal(answer("bbb-r", "qrs"), "wide");
   assert.equal(answer("bbb-l", "axis"), "lad");
