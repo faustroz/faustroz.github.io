@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import PocusScanner from "@/components/hub/PocusScanner";
 import { EDUS2_CLIPS, EDUS2_GROUPS, EDUS2_SOURCE, getEdus2ClipsByGroup } from "@/lib/hub/pocus-library.mjs";
 
 const FINDING_LABELS = { positive: "POS", negative: "NEG", normal: "NORMAL", unspecified: "STUDY" };
@@ -26,6 +27,7 @@ export default function PocusLab() {
 
   return (
     <div className="hub-pocus-lab">
+      <PocusScanner />
       <section className="hub-pocus-library" aria-label="Real ultrasound recording library">
         <div className="hub-pocus-library-head">
           <div className="hub-pocus-library-title">
