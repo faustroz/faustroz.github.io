@@ -69,7 +69,7 @@ test("systematic steps: every case has one valid answer per step and the right m
   for (const caseDef of ECG_CASES) {
     const gen = generateEcg(caseDef.params, 10, 11);
     const steps = buildSystematicSteps(gen, caseDef);
-    assert.deepEqual(steps.map((step) => step.id), ["rate", "rhythm", "p", "axis", "pr", "qrs", "st"], caseDef.id);
+    assert.deepEqual(steps.map((step) => step.id), ["rate", "rhythm", "p", "pr", "q", "qrs", "shape", "axis", "st", "qt", "t", "u"], caseDef.id);
     for (const step of steps) {
       assert.ok(step.options.some((option) => option.id === step.correct), `${caseDef.id}/${step.id}`);
       assert.equal(new Set(step.options.map((option) => option.id)).size, step.options.length);
@@ -80,9 +80,13 @@ test("systematic steps: every case has one valid answer per step and the right m
   assert.equal(answer("nsr", "rate"), "normal");
   assert.equal(answer("bradycardia", "rate"), "slow");
   assert.equal(answer("tachycardia", "rate"), "fast");
-  assert.equal(answer("afib", "rhythm"), "irregular");
-  assert.equal(answer("mobitz1", "rhythm"), "patterned");
-  assert.equal(answer("avb3", "p"), "dissociated");
+  assert.equal(answer("nsr", "rhythm"), "sinus");
+  assert.equal(answer("afib", "rhythm"), "nonsinus");
+  assert.equal(answer("avb3", "rhythm"), "nonsinus");
+  assert.equal(answer("mobitz1", "pr"), "varies");
+  assert.equal(answer("stemi-ant", "q"), "pathologic");
+  assert.equal(answer("bbb-l", "shape"), "abnormal");
+  assert.equal(answer("tachycardia", "qt"), "normal");
   assert.equal(answer("avb1", "pr"), "long");
   assert.equal(answer("bbb-r", "qrs"), "wide");
   assert.equal(answer("bbb-l", "axis"), "lad");

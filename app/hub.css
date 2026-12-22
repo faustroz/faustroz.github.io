@@ -5062,6 +5062,7 @@ html:has(.hub-shell.hub-theme-light) { background: #f3f5f2; color-scheme: light;
 .hub-ecg-step-chip.is-right { border-color:rgba(52,211,153,.6); }
 .hub-ecg-step-chip.is-wrong { border-color:rgba(239,68,68,.6); }
 .hub-ecg-step { display:grid; gap:.5rem; }
+.hub-ecg-hint-toggle { justify-self:start; }
 .hub-ecg-step-options { display:flex; flex-wrap:wrap; gap:.35rem; }
 .hub-ecg-step-options .hub-pocus-preset:disabled { cursor:default; opacity:.75; }
 .hub-ecg-step-options .hub-pocus-preset.is-active { background:var(--hub-accent-soft); border-color:var(--hub-line-bright); }

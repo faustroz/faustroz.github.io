@@ -183,7 +183,7 @@ describe("ECG analysis", () => {
   it("exposes standard reference ranges", () => {
     expect(ECG_REFERENCE.rate).toEqual([60, 100, "60–100 bpm"]);
     expect(ECG_REFERENCE.pr[0]).toBe(120);
-    expect(ECG_REFERENCE.qrs[1]).toBe(120);
+    expect(ECG_REFERENCE.qrs[1]).toBe(99);
   });
 });
 
@@ -278,10 +278,14 @@ describe("ECG Lab interface", () => {
   it("step by step mode walks through the findings before the diagnosis", () => {
     render(<EcgLab />);
     fireEvent.click(screen.getByRole("button", { name: "STEP BY STEP" }));
-    expect(screen.getByText(/STEP 1 OF 8 · RATE/)).toBeInTheDocument();
-    for (let step = 1; step <= 8; step += 1) {
+    expect(screen.getByText(/STEP 1 OF 13 · FDJ/)).toBeInTheDocument();
+    // the how-to stays hidden until the learner asks for it
+    expect(screen.queryByText(/kotak besar/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "HINT" }));
+    expect(screen.getByText(/kotak besar/)).toBeInTheDocument();
+    for (let step = 1; step <= 13; step += 1) {
       const group = screen.getByRole("group", { name: new RegExp(`^Step ${step}:`) });
-      fireEvent.click(within(group).getAllByRole("button")[0]);
+      fireEvent.click(within(group).getAllByRole("button").find((button) => !/HINT/.test(button.textContent)));
       expect(screen.getByText(/CORRECT|INCORRECT/)).toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: /CONTINUE|SEE SUMMARY/ }));
     }

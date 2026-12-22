@@ -34,6 +34,7 @@ export default function EcgSystematicQuiz() {
   const [results, setResults] = useState({});
   const [picked, setPicked] = useState(null);
   const [feedback, setFeedback] = useState("");
+  const [showHint, setShowHint] = useState(false);
   const [visible, setVisible] = useState(DURATION_SEC);
   const [panSec, setPanSec] = useState(0);
 
@@ -57,6 +58,7 @@ export default function EcgSystematicQuiz() {
     setResults({});
     setPicked(null);
     setFeedback("");
+    setShowHint(false);
     setPanSec(0);
   }, []);
 
@@ -73,6 +75,7 @@ export default function EcgSystematicQuiz() {
     setIndex((value) => value + 1);
     setPicked(null);
     setFeedback("");
+    setShowHint(false);
   };
 
   const readingSteps = steps.slice(0, -1);
@@ -103,7 +106,8 @@ export default function EcgSystematicQuiz() {
             <div className="hub-ecg-step" role="group" aria-label={`Step ${index + 1}: ${step.title}`}>
               <span className="hub-ecg-tag">STEP {index + 1} OF {steps.length} · {step.title}</span>
               <p className="hub-ecg-teaching"><strong>{step.prompt}</strong></p>
-              <p className="hub-ecg-analysis-note">{step.hint}</p>
+              <button type="button" className="hub-pocus-preset hub-ecg-hint-toggle" aria-expanded={showHint} onClick={() => setShowHint(!showHint)}>{showHint ? "TUTUP HINT" : "HINT"}</button>
+              {showHint && <p className="hub-ecg-analysis-note">{step.hint}</p>}
               <div className="hub-ecg-step-options">
                 {step.options.map((option) => (
                   <button
