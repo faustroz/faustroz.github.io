@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";import PocusLab from "@/components/hub/PocusLab";
+import { nearestSpot, POCUS_SPOTS } from "@/lib/hub/pocus-spots.mjs";
 import { EDUS2_CLIPS, EDUS2_GROUPS, EDUS2_SOURCE, getEdus2ClipsByGroup } from "@/lib/hub/pocus-library.mjs";
 
 describe("Edus2 library metadata", () => {
@@ -37,6 +38,24 @@ describe("Edus2 library metadata", () => {
     expect(EDUS2_SOURCE.authors).toContain("Kulyk");
     expect(EDUS2_SOURCE.license).toMatch(/CC BY-NC-SA/);
     expect(EDUS2_SOURCE.sourceUrl).toContain("thesimtech.org");
+  });
+});
+
+describe("Probe simulator", () => {
+  it("maps every clip to exactly one scan window", () => {
+    expect(POCUS_SPOTS.flatMap((spot) => spot.clips).sort()).toEqual(EDUS2_CLIPS.map((clip) => clip.id).sort());
+  });
+
+  it("picks the closest window in reach, else none", () => {
+    const positions = { a: { x: 0, y: 0, z: 0 }, b: { x: 0.4, y: 0, z: 0 } };
+    expect(nearestSpot({ x: 0.3, y: 0, z: 0 }, positions)).toBe("b");
+    expect(nearestSpot({ x: 5, y: 0, z: 0 }, positions)).toBeNull();
+  });
+
+  it("still shows recordings from the window buttons without WebGL", () => {
+    render(<PocusLab />);
+    fireEvent.click(screen.getByRole("button", { name: "Aorta" }));
+    expect(screen.getByLabelText("Probe view, Aorta, negative")).toBeInTheDocument();
   });
 });
 

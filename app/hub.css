@@ -4229,7 +4229,7 @@ input[type="color"] { width:100%; min-height:2.75rem; padding:.28rem; cursor:poi
 .hub-pocus-preset[aria-pressed="true"] { background:var(--hub-accent-soft); border-color:var(--hub-line-bright); }
 .hub-pocus-label { color:var(--hub-muted); font:.62rem "IBM Plex Mono",var(--font-geist-mono),monospace; letter-spacing:.07em; text-transform:uppercase; }
 
-.hub-pocus-scanner { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.9rem; margin-top:1.4rem; }
+.hub-pocus-scanner { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:.9rem; margin-top:1.4rem; }
 .hub-pocus-pane { display:grid; grid-template-rows:auto 1fr auto; gap:.7rem; padding:1rem; border:1px solid var(--hub-line); border-radius:10px; background:var(--hub-panel); min-width:0; }
 .hub-pocus-pane-head { display:flex; flex-wrap:wrap; gap:.5rem; align-items:center; justify-content:space-between; min-height:2rem; }
 .hub-pocus-pane-tools { display:flex; gap:.4rem; }
@@ -4239,6 +4239,9 @@ input[type="color"] { width:100%; min-height:2.75rem; padding:.28rem; cursor:poi
 .hub-pocus-screen { display:grid; place-items:center; background:#000; }
 .hub-pocus-screen video { width:100%; height:100%; object-fit:contain; }
 .hub-pocus-screen-empty, .hub-pocus-stage-error { margin:0; padding:1.5rem; color:var(--hub-muted); font:.62rem "IBM Plex Mono",var(--font-geist-mono),monospace; letter-spacing:.07em; text-transform:uppercase; text-align:center; }
+.hub-pocus-variants { display:flex; flex-wrap:wrap; gap:.4rem; align-content:start; }
+.hub-pocus-variants .hub-pocus-hint { flex-basis:100%; }
+.hub-pocus-windows { grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:.4rem; }
 .hub-pocus-hint { margin:0; color:var(--hub-muted); font-size:.68rem; line-height:1.6; }
 .hub-pocus-library { display:grid; gap:1rem; margin-top:1.4rem; padding:1.2rem; border:1px solid var(--hub-line); border-radius:10px; background:var(--hub-panel); }
 .hub-pocus-library-head { display:flex; flex-wrap:wrap; gap:1rem; align-items:flex-end; justify-content:space-between; }
@@ -4265,7 +4268,8 @@ input[type="color"] { width:100%; min-height:2.75rem; padding:.28rem; cursor:poi
 }
 @media (max-width:760px) {
   .hub-pocus-scanner { grid-template-columns:minmax(0,1fr); }
-  .hub-pocus-stage, .hub-pocus-screen { height:min(62vh,440px); }
+  .hub-pocus-stage { height:46vh; }
+  .hub-pocus-screen { height:36vh; }
   .hub-pocus-library-grid { grid-template-columns:minmax(0,1fr); }
 }
 
