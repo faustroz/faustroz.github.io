@@ -37,6 +37,7 @@ import { exportQuestionsToAnki } from "@/lib/hub/anki-browser.mjs";
 import { cacheQuestionImages, isNetworkError, loadQuestionSnapshot, saveQuestionSnapshot } from "@/lib/hub/offline-store.mjs";
 import OfflineStatus from "@/components/hub/OfflineStatus";
 import ShareLinkPanel from "@/components/hub/ShareLinkPanel";
+import QuestionExportDialog from "@/components/hub/QuestionExportDialog";
 import {
   clearPracticeRun,
   createPracticeRun,
@@ -54,7 +55,6 @@ import {
   extractPracticeTopics,
   filterQuestions,
   generateCsvTemplate,
-  generateQuestionCsv,
   createQuestionBackup,
   reviewQuestionQuality,
   validateQuestionBackup,
@@ -108,6 +108,7 @@ export default function QuestionLibrary() {
   const [filterPanelOpen, setFilterPanelOpen] = useState(false);
   const [moreMenuOpen, setMoreMenuOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [practiceExamType, setPracticeExamType] = useState("");
   const [practiceSubject, setPracticeSubject] = useState("");
   const [practiceFormat, setPracticeFormat] = useState("");
@@ -805,16 +806,6 @@ export default function QuestionLibrary() {
     window.setTimeout(() => URL.revokeObjectURL(url), 0);
   };
 
-  const handleExportCsv = () => {
-    const blob = new Blob([generateQuestionCsv(questions)], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "4allx-question-bank.csv";
-    link.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 0);
-  };
-
   const handleExportJson = () => {
     const backup = createQuestionBackup(questions, new Date().toISOString(), { examTypes: examCategories, subjects: subjectCategories, blocks: blockCategories });
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
@@ -1365,7 +1356,7 @@ export default function QuestionLibrary() {
               <summary aria-label="Aksi lainnya" title="Aksi lainnya"><MoreHorizontal size={19} aria-hidden="true" /></summary>
               <div className="hub-question-more-menu" aria-label="Aksi Question Bank lainnya">
                 <button type="button" className="hub-share-menu-item" onClick={() => { setShareOpen((open) => !open); setMoreMenuOpen(false); }} aria-expanded={shareOpen}><Share2 size={14} aria-hidden="true" /> Bagikan bank soal</button>
-                <button type="button" onClick={() => { handleExportCsv(); setMoreMenuOpen(false); }} disabled={!questions.length}><Download size={14} /> Export CSV</button>
+                <button type="button" onClick={() => { setExportOpen(true); setMoreMenuOpen(false); }} disabled={!questions.length}><Download size={14} /> Export CSV + gambar</button>
                 <button type="button" onClick={() => { exportQuestionsToAnki(questions); setMoreMenuOpen(false); }} disabled={!questions.length}><Download size={14} /> Export Anki (.txt)</button>
                 <button type="button" onClick={() => { handleExportJson(); setMoreMenuOpen(false); }} disabled={!questions.length}><FileJson size={14} /> Backup JSON</button>
                 <button type="button" onClick={() => { handleAddCategory("exam_type"); setMoreMenuOpen(false); }}>Tambah Exam Type</button>
@@ -1928,6 +1919,8 @@ export default function QuestionLibrary() {
           </div>
         </div>
       )}
+
+      {exportOpen && <QuestionExportDialog questions={questions} onClose={() => setExportOpen(false)} />}
 
       {categoryManagerKind && <div className="hub-crud-modal-backdrop" onMouseDown={() => setCategoryManagerKind("")}>
         <section className="hub-crud-form hub-crud-modal" role="dialog" aria-modal="true" aria-label={`Kelola ${categoryManagerKind === "subject" ? "subjects" : categoryManagerKind === "block" ? "blok" : "exam types"}`} onMouseDown={(event) => event.stopPropagation()} style={{ maxWidth: "32rem", width: "95%", maxHeight: "min(80dvh, 36rem)", overflowY: "auto" }}>

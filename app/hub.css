@@ -5092,3 +5092,20 @@ main.academic-practice .academic-practice__nav-item.is-current { color: var(--pr
 main.academic-practice .academic-practice__nav-item:disabled { opacity: .5; cursor: default; }
 main.academic-practice .academic-practice__nav > .academic-practice__text-button { flex: 0 0 auto; }
 main.academic-practice .academic-practice__options.is-submitted .academic-practice__option.is-selected { opacity: 1; }
+
+/* Question export dialog */
+.hub-export-groups { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; }
+.hub-export-groups fieldset { min-width:0; margin:0; padding:.35rem .6rem .5rem; border:1px solid var(--hub-line); border-radius:8px; }
+.hub-export-groups legend { padding:0 .3rem; color:var(--hub-muted); font:500 .62rem var(--font-geist-mono),monospace; letter-spacing:.08em; text-transform:uppercase; }
+.hub-export-list { max-height:10rem; overflow-y:auto; }
+.hub-export-dialog .hub-export-option { display:flex; align-items:center; gap:.55rem; min-height:2.1rem; color:var(--hub-text); font:500 .8rem/1.35 var(--font-geist-sans),sans-serif; letter-spacing:0; cursor:pointer; }
+.hub-export-dialog .hub-export-option--all { border-bottom:1px solid var(--hub-line); }
+.hub-export-option > span { min-width:0; overflow-wrap:anywhere; }
+.hub-shell .hub-crud-form.hub-export-dialog input[type="checkbox"] { flex:none; width:1.05rem; height:1.05rem; min-height:0; padding:0; accent-color:var(--hub-accent); }
+.hub-export-dialog:focus { outline:none; }
+.hub-export-group--question_type { grid-column:1/-1; }
+.hub-export-group--question_type .hub-export-list { display:flex; flex-wrap:wrap; column-gap:1.4rem; }
+.hub-export-footer { position:sticky; bottom:-1rem; margin-inline:-1rem; margin-bottom:-1rem; padding:.75rem 1rem; border-top:1px solid var(--hub-line); background:var(--hub-panel); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.7rem; margin-top:1rem; color:var(--hub-muted); font-size:.78rem; }
+.hub-export-footer button { border:0; border-radius:8px; color:var(--hub-ink); background:var(--hub-accent); font-weight:600; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:.45rem; min-height:2.75rem; padding:.55rem 1.1rem; }
+.hub-export-footer button:disabled { opacity:.5; cursor:not-allowed; }
+@media (max-width:600px) { .hub-export-groups { grid-template-columns:1fr; } .hub-export-footer button { width:100%; } }
