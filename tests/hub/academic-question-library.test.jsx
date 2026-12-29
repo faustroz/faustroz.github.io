@@ -125,7 +125,7 @@ describe("AcademicPanel and QuestionBank redesign integration", () => {
     expect(run.block).toBe("Kardiovaskular");
     expect(run.topic).toBe("Aritmia");
     expect(run.questions.every((question) => question.shuffledOptions[question.shuffledCorrectAnswer] === question.options[question.correct_answer])).toBe(true);
-    expect(JSON.parse(window.sessionStorage.getItem("4allx:academic-practice-filters:v1"))).toEqual({ examType: "", block: "Kardiovaskular", subject: "", topic: "Aritmia", questionType: "", count: "all" });
+    expect(JSON.parse(window.sessionStorage.getItem("4allx:academic-practice-filters:v1"))).toEqual({ examType: "", block: "Kardiovaskular", subject: "", topic: "Aritmia", questionType: "", count: "all", instantAnswer: false });
   });
 
   it("renders the concise Academic overview and navigates dedicated workspace pages", async () => {

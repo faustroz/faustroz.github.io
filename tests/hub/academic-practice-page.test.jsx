@@ -112,4 +112,16 @@ describe("standalone Academic Practice page", () => {
     expect(screen.getByText((_, element) => element?.tagName === "SPAN" && element.textContent === "2 belum dijawab")).toBeInTheDocument();
     confirm.mockRestore();
   });
+
+  it("shows the key and explanation right after answering when instant answers are on", async () => {
+    writePracticeRun(window.localStorage, createPracticeRun(questions, { instantAnswer: true }));
+    render(<AcademicPracticePage />);
+    const [first] = JSON.parse(window.localStorage.getItem("4allx:academic-practice-run:v1")).questions;
+    fireEvent.click(await screen.findByRole("radio", { name: new RegExp(`^${first.shuffledCorrectAnswer}`) }));
+    fireEvent.click(screen.getByRole("button", { name: /Cek jawaban/i }));
+    expect(screen.getByText("Jawaban benar")).toBeInTheDocument();
+    expect(screen.getByText(first.explanation)).toBeInTheDocument();
+    expect(screen.getByText(first.question_text)).toBeInTheDocument();
+    await waitFor(() => expect(attemptInsert).toHaveBeenCalledTimes(1));
+  });
 });

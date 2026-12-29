@@ -73,9 +73,9 @@ export default function AcademicPracticePage() {
       ...run, submitted: true, lastAnswerCorrect: essay ? null : correct, responses: nextResponses,
       stats: { ...run.stats, correct: run.stats.correct + (correct ? 1 : 0), wrong: run.stats.wrong + (!essay && !correct ? 1 : 0), essaysToReview: run.stats.essaysToReview + (essay ? 1 : 0), incorrectQuestions: correct || essay ? run.stats.incorrectQuestions : [...run.stats.incorrectQuestions, question] },
     };
-    // MCQ moves straight on once saved; the last question stays put so the user can finish from there.
+    // MCQ moves straight on once saved, unless the answer is shown right away; the last question stays put.
     const answeredIndex = run.index;
-    const landsOnNext = !essay && answeredIndex + 1 < run.questions.length;
+    const landsOnNext = !essay && !run.instantAnswer && answeredIndex + 1 < run.questions.length;
     setRun(landsOnNext ? runAt(nextRun, answeredIndex + 1) : nextRun); setAttemptMessage(""); setSavingAttempt(true);
     if (landsOnNext) submitLock.current = false; // the new question has its own submit
     // Only stores the attempt id: the user may already be on another question by now.
@@ -157,7 +157,7 @@ export default function AcademicPracticePage() {
     setRun(runAt(run, nextIndex));
   };
 
-  // Answers are only revealed on the result screen, so warn when leaving some questions blank.
+  // Unanswered questions count against the session, so warn when leaving some questions blank.
   const finishSession = () => {
     if (!run) return;
     const unanswered = run.responses.filter((item) => !item.submitted).length;
@@ -179,7 +179,7 @@ export default function AcademicPracticePage() {
 
   const startNewRun = async (questions) => {
     const startedAt = new Date().toISOString();
-    const nextRun = createPracticeRun(questions, { examType: run?.examType, block: run?.block, subject: run?.subject, topic: run?.topic, questionType: run?.questionType, reviewKind: run?.reviewKind, startedAt });
+    const nextRun = createPracticeRun(questions, { examType: run?.examType, block: run?.block, subject: run?.subject, topic: run?.topic, questionType: run?.questionType, reviewKind: run?.reviewKind, instantAnswer: run?.instantAnswer, startedAt });
     if (!nextRun) return;
     try {
       const saved = await createQuestionRepository(requireSupabase()).createSession({
@@ -258,6 +258,7 @@ export default function AcademicPracticePage() {
   const lastQuestion = run.index + 1 >= run.questions.length;
   const progress = Math.round(((run.index + (run.submitted ? 1 : 0)) / run.questions.length) * 100);
   const metadata = [question.exam_type, question.block || run.block, question.subject, question.topic || run.topic, question.subtopic].filter(Boolean);
+  const revealed = !essay && run.submitted && run.instantAnswer;
   const saveState = savingAttempt ? "Menyimpan jawaban…" : attemptMessage;
 
   return <main className="academic-practice">
@@ -288,11 +289,16 @@ export default function AcademicPracticePage() {
       </div> : <div className={"academic-practice__options" + (run.submitted ? " is-submitted" : "")} role="radiogroup" aria-label="Pilihan jawaban">
         {VALID_OPTIONS.map((option) => {
           const selected = run.selectedAnswer === option;
-          return <button key={option} type="button" role="radio" aria-checked={selected} disabled={run.submitted} className={"academic-practice__option" + (selected ? " is-selected" : "")} onClick={() => updateAnswer("selectedAnswer", option)}><span className="academic-practice__option-letter">{option}</span><span className="academic-practice__option-text">{question.shuffledOptions[option]}</span></button>;
+          const verdict = revealed && (option === question.shuffledCorrectAnswer ? "is-correct" : selected && "is-wrong");
+          return <button key={option} type="button" role="radio" aria-checked={selected} disabled={run.submitted} className={["academic-practice__option", selected && "is-selected", verdict].filter(Boolean).join(" ")} onClick={() => updateAnswer("selectedAnswer", option)}><span className="academic-practice__option-letter">{option}</span><span className="academic-practice__option-text">{question.shuffledOptions[option]}</span>{verdict && <span className="academic-practice__option-tag">{verdict === "is-correct" ? "Kunci" : "Salah"}</span>}</button>;
         })}
       </div>}
+      {revealed && <div className={"academic-practice__feedback " + (response?.isCorrect ? "is-correct" : "is-wrong")} role="status">
+        <p className="academic-practice__feedback-title">{response?.isCorrect ? "Jawaban benar" : `Jawaban salah · Kunci: ${question.shuffledCorrectAnswer}`}</p>
+        {question.explanation && <div className="academic-practice__explanation-block"><span>Pembahasan</span><p className="academic-practice__explanation">{question.explanation}</p></div>}
+      </div>}
     </section>
-    <footer className="academic-practice__actionbar">{!run.submitted && attemptMessage && <p className="academic-practice__save-state" role="status">{attemptMessage}</p>}<div className="academic-practice__actions">{!run.submitted ? <><button className="academic-practice__text-button" onClick={skipQuestion}>Lewati soal</button><button className="academic-practice__button academic-practice__button--primary" disabled={savingAttempt || (essay ? !run.essayAnswer.trim() : !run.selectedAnswer)} onClick={submitAnswer}>{essay ? "Kirim jawaban" : "Simpan jawaban"} <ArrowRight size={16} /></button></> : <><small className="academic-practice__save-state" aria-live="polite">{saveState}</small><button className="academic-practice__button academic-practice__button--primary" disabled={savingAttempt || savingEssayRating} onClick={lastQuestion ? finishSession : nextQuestion}>{lastQuestion ? "SUBMIT & LIHAT HASIL" : "NEXT QUESTION"} <ArrowRight size={16} /></button></>}</div></footer>
+    <footer className="academic-practice__actionbar">{!run.submitted && attemptMessage && <p className="academic-practice__save-state" role="status">{attemptMessage}</p>}<div className="academic-practice__actions">{!run.submitted ? <><button className="academic-practice__text-button" onClick={skipQuestion}>Lewati soal</button><button className="academic-practice__button academic-practice__button--primary" disabled={savingAttempt || (essay ? !run.essayAnswer.trim() : !run.selectedAnswer)} onClick={submitAnswer}>{essay ? "Kirim jawaban" : run.instantAnswer ? "Cek jawaban" : "Simpan jawaban"} <ArrowRight size={16} /></button></> : <><small className="academic-practice__save-state" aria-live="polite">{saveState}</small><button className="academic-practice__button academic-practice__button--primary" disabled={savingAttempt || savingEssayRating} onClick={lastQuestion ? finishSession : nextQuestion}>{lastQuestion ? "SUBMIT & LIHAT HASIL" : "NEXT QUESTION"} <ArrowRight size={16} /></button></>}</div></footer>
     {zoomImage && imageUrl && <div className="academic-practice__image-overlay" role="dialog" aria-modal="true" aria-label="Gambar soal" onClick={() => setZoomImage(false)}>
       <button type="button" onClick={() => setZoomImage(false)} aria-label="Tutup gambar">×</button>
       {/* eslint-disable-next-line @next/next/no-img-element -- private question image is served from a user-scoped signed URL. */}

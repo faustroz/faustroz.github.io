@@ -112,6 +112,7 @@ export default function QuestionLibrary() {
   const [practiceExamType, setPracticeExamType] = useState("");
   const [practiceSubject, setPracticeSubject] = useState("");
   const [practiceFormat, setPracticeFormat] = useState("");
+  const [practiceInstant, setPracticeInstant] = useState(false);
   const [selectedQuestionIds, setSelectedQuestionIds] = useState([]);
   const [imagePreview, setImagePreview] = useState("");
   const [categoryManagerKind, setCategoryManagerKind] = useState("");
@@ -246,6 +247,7 @@ export default function QuestionLibrary() {
     setPracticeSubject(savedFilters.subject);
     setPracticeTopic(savedFilters.topic);
     setPracticeFormat(savedFilters.questionType);
+    setPracticeInstant(savedFilters.instantAnswer);
   }, []);
 
   const loadMistakes = useCallback(async () => {
@@ -361,7 +363,7 @@ export default function QuestionLibrary() {
     const pool = filteredPool;
     if (!pool.length) return;
     const startedAt = new Date().toISOString();
-    const selection = { examType: practiceExamType, subject: practiceSubject, block: practiceBlock, topic: practiceTopic, questionType: reviewKind === "due" ? "essay" : practiceFormat, reviewKind, startedAt };
+    const selection = { examType: practiceExamType, subject: practiceSubject, block: practiceBlock, topic: practiceTopic, questionType: reviewKind === "due" ? "essay" : practiceFormat, reviewKind, startedAt, instantAnswer: practiceInstant };
     const session = createPracticeRun(pool, selection);
     if (!session) return;
     try {
@@ -390,7 +392,7 @@ export default function QuestionLibrary() {
       setNotification("Sesi latihan tidak dapat disiapkan. Periksa penyimpanan browser lalu coba lagi.");
       return;
     }
-    if (!writePracticeFilters(window.sessionStorage, { examType: practiceExamType, block: practiceBlock, subject: practiceSubject, topic: practiceTopic, questionType: practiceFormat })) {
+    if (!writePracticeFilters(window.sessionStorage, { examType: practiceExamType, block: practiceBlock, subject: practiceSubject, topic: practiceTopic, questionType: practiceFormat, instantAnswer: practiceInstant })) {
       clearPracticeRun(window);
       if (session.sessionId) repository.abandonSession(session.sessionId).catch(() => {});
       setNotification("Pilihan latihan tidak dapat disimpan. Periksa penyimpanan browser lalu coba lagi.");
@@ -1066,6 +1068,12 @@ export default function QuestionLibrary() {
                     <span style={{ fontSize: "0.62rem", color: "var(--hub-muted)", fontFamily: "var(--font-geist-mono), monospace" }}>FORMAT SOAL</span>
                     <select aria-label="Format soal latihan" value={practiceFormat} onChange={(e) => setPracticeFormat(e.target.value)} style={{ padding: "0.65rem 0.75rem", border: "1px solid var(--hub-line)", background: "var(--hub-panel-raised)", color: "var(--hub-text)", borderRadius: "6px", fontSize: "16px", minHeight: "44px" }}>
                       <option value="">MCQ + Essay</option><option value="mcq">Hanya MCQ</option><option value="essay">Hanya Essay</option>
+                    </select>
+                  </label>
+                  <label style={{ display: "grid", gap: "0.3rem" }}>
+                    <span style={{ fontSize: "0.62rem", color: "var(--hub-muted)", fontFamily: "var(--font-geist-mono), monospace" }}>JAWABAN MCQ</span>
+                    <select aria-label="Jawaban MCQ latihan" value={practiceInstant ? "instant" : "end"} onChange={(e) => setPracticeInstant(e.target.value === "instant")} style={{ padding: "0.65rem 0.75rem", border: "1px solid var(--hub-line)", background: "var(--hub-panel-raised)", color: "var(--hub-text)", borderRadius: "6px", fontSize: "16px", minHeight: "44px" }}>
+                      <option value="end">Muncul di akhir sesi</option><option value="instant">Langsung muncul setelah dijawab</option>
                     </select>
                   </label>
                   {filterOptions.topics.length > 0 && (

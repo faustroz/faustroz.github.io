@@ -4990,7 +4990,7 @@ html:has(.hub-shell.hub-theme-light) { background: #f3f5f2; color-scheme: light;
 .hub-offline-status svg { flex: 0 0 auto; width: .95rem; height: .95rem; }
 .hub-offline-status.is-offline { border-color: #f59e0b; color: #f59e0b; }
 .hub-offline-status button { margin-left: auto; padding: .3rem .65rem; border: 1px solid var(--hub-line-bright); border-radius: 6px; background: transparent; color: var(--hub-text); font: inherit; cursor: pointer; }
-.academic-practice > .hub-offline-status { position: fixed; z-index: 30; right: 1rem; bottom: 1rem; max-width: min(28rem, calc(100vw - 2rem)); margin: 0; }
+.academic-practice > .hub-offline-status { margin: .5rem 1rem 0; }
 
 /* One control system for the Question Bank: same height, radius, border and type for inputs, selects and buttons */
 .hub-question-bank-workspace {
