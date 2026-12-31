@@ -35,7 +35,8 @@ export const metadata = {
     title: "Ferdy Diatmika",
   },
   icons: {
-    icon: "/icons/fd-os-icon.svg",
+    // Not app/favicon.ico: that is added to every route, shared links included.
+    icon: ["/portfolio-icon.ico", "/icons/fd-os-icon.svg"],
     apple: "/icons/fd-os-icon.svg",
   },
   robots: "index, follow",
